@@ -1,0 +1,11 @@
+{
+  "meta": {
+    "filename": "robot_borrador.kicad_pro",
+    "version": 3
+  },
+  "erc": {
+    "rule_severities": {
+      "same_local_global_label": "ignore"
+    }
+  }
+}
