@@ -77,4 +77,4 @@ La asignación completa de pines está en [`Mov/NOTAS_PROYECTO.md`](Mov/NOTAS_PR
 
 ## Licencia
 
-Distribuido bajo la licencia incluida en [`LICENSE`](LICENSE).
+Distribuido bajo la licencia MIT. Consulta [`LICENSE`](LICENSE).
