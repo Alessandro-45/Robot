@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+
+# KiCad: archivos de bloqueo, respaldos y caché
+*.lck
+*-backups/
+fp-info-cache
+*.kicad_prl
