@@ -25,7 +25,6 @@
  *   (al menos 25 cm libres en +X y 15 cm libres en +Y) antes de probar.
  */
 
-#include <SPI.h>
 #include <TMCStepper.h>
 #include <AccelStepper.h>
 
@@ -44,7 +43,7 @@
 
 // ---------------- Parametros del driver ----------------
 #define R_SENSE        0.075f  // Resistencia de sensado del TMC5160T Pro
-#define CORRIENTE_MA   1000    // mA RMS (motor de 1.5 A -> se empieza conservador)
+#define CORRIENTE_MA   400     // mA RMS (estable sin capacitores en VM; subir a 800-1000 mA con 100 uF en VM)
 #define MICROPASOS     16
 
 // ---------------- Mecanica ----------------
@@ -62,8 +61,15 @@ const float PASOS_POR_MM = (200.0f * MICROPASOS) / MM_POR_VUELTA;
 #define INVERTIR_Y false
 
 // ---------------- Objetos ----------------
-TMC5160Stepper driverX(PIN_CS1, R_SENSE);
-TMC5160Stepper driverY(PIN_CS2, R_SENSE);
+// SPI por software (SW_SPI): mas lento y estable en ESP32 a 240 MHz
+TMC5160Stepper driverX(PIN_CS1, R_SENSE, PIN_MOSI, PIN_MISO, PIN_SCK);
+TMC5160Stepper driverY(PIN_CS2, R_SENSE, PIN_MOSI, PIN_MISO, PIN_SCK);
+
+// Pausa minima en CS para cumplir t_CSH (>=177 ns) del TMC5160 en ESP32 a 240 MHz
+void TMC2130Stepper::switchCSpin(bool state) {
+  digitalWrite(_pinCS, state);
+  delayMicroseconds(2);
+}
 
 AccelStepper motorX(AccelStepper::DRIVER, PIN_STP1, PIN_DIR1);
 AccelStepper motorY(AccelStepper::DRIVER, PIN_STP2, PIN_DIR2);
@@ -87,22 +93,17 @@ void configurarDriver(TMC5160Stepper &d) {
 
 bool comprobarDriver(TMC5160Stepper &d, const char *nombre) {
   uint8_t r = d.test_connection();
+  uint8_t ver = d.version();
   Serial.printf("[%s] ", nombre);
-  switch (r) {
-    case 0:
-      Serial.printf("OK  version=0x%02X  corriente=%u mA  micropasos=%u\n",
-                    d.version(), d.rms_current(), d.microsteps());
-      return true;
-    case 1:
-      Serial.println("ERROR: lee 0xFFFFFFFF -> revisar MISO, CS o VIO (3.3V)");
-      return false;
-    case 2:
-      Serial.println("ERROR: lee 0 -> revisar alimentacion VM (24V) y GND comun");
-      return false;
-    default:
-      Serial.printf("ERROR desconocido (%u)\n", r);
-      return false;
+  if (r == 0 && ver == 0x30) {
+    Serial.printf("OK  version=0x%02X  corriente=%u mA  micropasos=%u\n",
+                  ver, d.rms_current(), d.microsteps());
+    return true;
   }
+  if (r == 1 || ver == 0xFF) Serial.printf("ERROR: lee 0xFF (ver=0x%02X) -> revisar MISO, CS o VIO (3.3V)\n", ver);
+  else if (r == 2 || ver == 0x00) Serial.printf("ERROR: lee 0 (ver=0x%02X) -> revisar VM (24V), VIO (3.3V) y GND comun\n", ver);
+  else Serial.printf("ERROR: respuesta invalida (r=%u, ver=0x%02X, esperada 0x30)\n", r, ver);
+  return false;
 }
 
 void comprobarDrivers() {
@@ -177,11 +178,9 @@ void imprimirMenu() {
 void setup() {
   Serial.begin(115200);
   delay(500);
-  Serial.println("\nRobot borra-pizarras - prueba de movimiento");
+  Serial.println("\nRobot borra-pizarras - prueba de movimiento (SW_SPI)");
   Serial.printf("Pasos por mm (supuesto): %.2f\n", PASOS_POR_MM);
 
-  // SPI por hardware remapeado a los pines del esquema
-  SPI.begin(PIN_SCK, PIN_MISO, PIN_MOSI);
   pinMode(PIN_CS1, OUTPUT); digitalWrite(PIN_CS1, HIGH);
   pinMode(PIN_CS2, OUTPUT); digitalWrite(PIN_CS2, HIGH);
 

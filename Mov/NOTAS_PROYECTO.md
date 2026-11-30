@@ -45,7 +45,9 @@
 
 ## Observaciones técnicas
 - GPIO2 y GPIO5 son pines de *strapping* del ESP32. Funcionan, pero si alguna vez falla la carga del programa, desconectar MOSI (D2) durante la carga.
-- El SPI por hardware del ESP32 se remapea a estos pines con `SPI.begin(SCK, MISO, MOSI)`.
+- **No usar GPIO12 (D12) con el convertidor BSS138:** sus resistencias pull-up internas de 10 kΩ a 3.3 V ponen D12 en ALTO al arrancar, lo que cambia el voltaje de la flash (`VDD_SDIO`) a 1.8 V y bloquea el arranque (`boot:0x32` / `invalid header: 0xffffffff`).
+- Los sketches usan **SPI por software (`SW_SPI`)** con pausa de `2 µs` en `CS` (`switchCSpin`) para respetar el tiempo mínimo `t_CSH` (≥177 ns) del TMC5160 en el ESP32 a 240 MHz, y validan estrictamente `version == 0x30`.
+- En pruebas sin condensadores de `100 µF` en `VM`, a `1000 mA` los TMC5160 se reiniciaban al primer paso (`GSTAT rst=1`, `toff=0`); con `400 mA` funcionan estables. Instalar los `100 µF / 35 V` junto a `VM` antes de subir a `800–1000 mA`.
 
 ## Esquema
 - Proyecto KiCad 10: `CEPI/Esquema/robot_borrador.kicad_pro`. PDF con ambas hojas: `robot_borrador.pdf`.
@@ -54,5 +56,6 @@
   - Generados con `generar_esquema.py` (llama a `generar_cableado.py`). Volver a ejecutarlo SOBRESCRIBE ambas hojas.
 
 ## Estado / bitácora
+- 2026-11-29: Primera prueba exitosa de movimiento en ambos ejes con `prueba_autonoma.ino` (`SW_SPI`, `version=0x30`, `400 mA`, `STP`/`DIR`/`EN`/`sd_mode` verificados). Desoldado `D12` del BSS138 por conflicto de *strapping*.
 - 2026-11-24: Definidos VM = 24 V, alimentación con dos LM2596 (12 V y 5 V), pines de finales de carrera y relé del solenoide.
 - 2026-11-12: Sketch de prueba `prueba_movimiento/` (comprobación SPI + rutinas cuadrado y zigzag).

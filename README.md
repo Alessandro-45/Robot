@@ -39,6 +39,7 @@ Esquema/                        Proyecto KiCad 10 del sistema electrónico
 Mov/
   NOTAS_PROYECTO.md             Notas técnicas, pines del ESP32 y bitácora
   prueba_movimiento/            Sketch de Arduino para probar el movimiento
+  prueba_autonoma/              Misma prueba, arranca sola al encender (sin USB)
 ```
 
 Volver a ejecutar `generar_esquema.py` **sobrescribe** las dos hojas del esquema, y se pierden los cambios hechos a mano en KiCad.
