@@ -1,0 +1,17 @@
+export const Colors = {
+  bg: '#0B1220',
+  surface: '#131C2E',
+  surfaceAlt: '#1B273E',
+  border: '#263552',
+  text: '#F1F5F9',
+  textMuted: '#94A3B8',
+  primary: '#38BDF8',
+  primaryDark: '#0284C7',
+  accent: '#22C55E',
+  warning: '#F59E0B',
+  danger: '#EF4444',
+  dangerDark: '#B91C1C',
+  purple: '#A855F7',
+  boardBg: '#F8FAFC',
+  boardGrid: '#CBD5E1',
+};

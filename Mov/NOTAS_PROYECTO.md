@@ -11,7 +11,7 @@
 - **Motores:** 2x NEMA 17, 1.5 A
 - **Cinemática:** cartesiana (un motor por eje)
 - **Área útil:** 1.7 m en X × 0.7 m en Y
-- **Transmisión:** polea por confirmar (en el código se supone GT2 de 20 dientes → 80 pasos/mm a 16 micropasos)
+- **Transmisión:** polea por confirmar (GT2 de 20 dientes → 80 pasos/mm a 16 micropasos en `prueba_movimiento`/`prueba_autonoma`; 160 pasos/mm a 32 micropasos en `rutina_borrado`)
 - **Finales de carrera:** 4 (2 por eje, mín. y máx.), módulos de 3 cables alimentados a 5 V → convertidor de nivel BSS138 de 4 canales (HV = 5 V, LV = 3.3 V) hacia el ESP32.
 - **Actuador del borrador:** solenoide de 12 V, accionado por un módulo relé sencillo (solo encendido/apagado, sin PWM). Diodo flyback (1N4007) en paralelo con el solenoide: cátodo (banda) al borne + del solenoide (lado NO del relé), ánodo a GND. Nunca directo entre +12 V y GND (sería un corto).
 
@@ -37,11 +37,13 @@
 | CS2 (driver 2 / Y) | D22 |
 | STP2 | D19 |
 | DIR2 | D21 |
-| Final X mín | D32 |
-| Final X máx | D33 |
-| Final Y mín | D25 |
-| Final Y máx | D26 |
-| Relé solenoide (IN) | D27 |
+| Final X mín | D25 |
+| Final X máx | D26 |
+| Final Y mín | D14 |
+| Final Y máx | D13 |
+| Relé solenoide (IN) | D32 |
+
+> Nota: esta tabla refleja el pinout real cargado en el ESP32 (`Mov/rutina_borrado/rutina_borrado.ino`, finales con `INPUT_PULLUP` activos en `LOW` y relé activo en `LOW`). El esquema en `Esquema/` conserva la asignación anterior (`D32/D33/D25/D26` para finales y `D27` para el relé).
 
 ## Observaciones técnicas
 - GPIO2 y GPIO5 son pines de *strapping* del ESP32. Funcionan, pero si alguna vez falla la carga del programa, desconectar MOSI (D2) durante la carga.
@@ -56,6 +58,7 @@
   - Generados con `generar_esquema.py` (llama a `generar_cableado.py`). Volver a ejecutarlo SOBRESCRIBE ambas hojas.
 
 ## Estado / bitácora
+- 2026-12-13: Respaldada la flash completa del ESP32 (`Backup_ESP32/esp32_flash_4MB.bin`) y reconstruido `Mov/rutina_borrado/rutina_borrado.ino` desde el firmware compilado el 2026-12-05 (`arduino-esp32 3.3.12`): 32 micropasos (160 pasos/mm), 50 mm/s, 150 mm/s², finales `D25/D26/D14/D13` (`INPUT_PULLUP`, activos en `LOW` con triple lectura), solenoide en `D32` (activo en `LOW`) y rutina zigzag de 200 × 100 mm.
 - 2026-11-29: Primera prueba exitosa de movimiento en ambos ejes con `prueba_autonoma.ino` (`SW_SPI`, `version=0x30`, `400 mA`, `STP`/`DIR`/`EN`/`sd_mode` verificados). Desoldado `D12` del BSS138 por conflicto de *strapping*.
 - 2026-11-24: Definidos VM = 24 V, alimentación con dos LM2596 (12 V y 5 V), pines de finales de carrera y relé del solenoide.
 - 2026-11-12: Sketch de prueba `prueba_movimiento/` (comprobación SPI + rutinas cuadrado y zigzag).
