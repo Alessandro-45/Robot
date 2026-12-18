@@ -7,7 +7,23 @@ Lo llama generar_esquema.py; no ejecutarlo solo.
 import math, os, uuid
 
 U = 2.54
-SYMDIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"
+
+def _buscar_symdir():
+    candidatos = [
+        os.environ.get("KICAD_SYMBOL_DIR", ""),
+        r"C:\Program Files\KiCad\10.0\share\kicad\symbols",
+        r"C:\Program Files\KiCad\9.0\share\kicad\symbols",
+        "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols",
+        "/usr/share/kicad/symbols",
+    ]
+    for ruta in candidatos:
+        if ruta and os.path.isdir(ruta):
+            return ruta
+    raise FileNotFoundError(
+        "No se encontro la carpeta de simbolos KiCad. Defina KICAD_SYMBOL_DIR."
+    )
+
+SYMDIR = _buscar_symdir()
 
 
 # ----------------------------------------------------------------------------- s-expr
@@ -268,7 +284,7 @@ class Hoja:
     def texto_archivo(self, hoja_uuid, titulo, comentarios):
         o = [f'(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0")',
              f'(uuid "{hoja_uuid}")', '(paper "A3")',
-             f'(title_block (title "{esc(titulo)}") (date "2026-11-24") (rev "1")'
+             f'(title_block (title "{esc(titulo)}") (date "2026-12-18") (rev "2")'
              + "".join(f' (comment {i+1} "{esc(c)}")' for i, c in enumerate(comentarios)) + ")",
              "(lib_symbols"] + list(self.libs.values()) + [")"]
         for p in self._uniones():
@@ -336,10 +352,10 @@ def generar(carpeta, proyecto, root_uuid, sheet_uuid, archivo="cableado.kicad_sc
     der_esp = [("MOSI", "D2-MOSI"), ("SCK", "D4-SCK"), ("MISO", "D23-MISO"),
                ("CS1", "D17-CS1"), ("STP1", "D5-STP1"), ("DIR1", "D18-DIR1"),
                ("CS2", "D22-CS2"), ("STP2", "D19-STP2"), ("DIR2", "D21-DIR2"),
-               ("RELE", "D27-RELE")]
+               ("RELE", "D32-RELE")]
     esp = h.bloque("ESP32_DEVKIT", "U1", "ESP32 DevKit 30 pines", 74, 46, 20, etq="arriba_izq",
-                   izq=[("FC1", "D32-FC_Xmin", P), ("FC2", "D33-FC_Xmax", P),
-                        ("FC3", "D25-FC_Ymin", P), ("FC4", "D26-FC_Ymax", P)],
+                   izq=[("FC1", "D25-FC_Xmin", P), ("FC2", "D26-FC_Xmax", P),
+                        ("FC3", "D14-FC_Ymin", P), ("FC4", "D13-FC_Ymax", P)],
                    der=[(k, n, P) for k, n in der_esp],
                    arriba=[("VIN", "VIN(5V)", P, 5), ("3V3", "3V3", PO, 8)],
                    abajo=[("GND", "GND", P, 0)])
@@ -435,7 +451,8 @@ def generar(carpeta, proyecto, root_uuid, sheet_uuid, archivo="cableado.kicad_sc
             "3. No alimentar el ESP32 por USB y por VIN a la vez (salvo diodo en la linea USB).\n"
             "4. Bus SPI compartido (MOSI/SCK/MISO), un CS por driver. EN a GND: drivers siempre habilitados.\n"
             "5. Cables que se cruzan SIN punto NO estan conectados. Solo hay union donde hay punto.\n"
-            "6. Verificar con multimetro que cables forman cada bobina del motor (A1-A2, B1-B2).",
+            "6. Verificar con multimetro que cables forman cada bobina del motor (A1-A2, B1-B2).\n"
+            "7. Finales (INPUT_PULLUP) y rele activos en LOW. NO usar GPIO12 (VDD_SDIO). Si falla carga USB, desconectar D2-MOSI.",
             5, 92, 1.4, justify="left top")
 
     texto = h.texto_archivo(str(uuid.uuid5(uuid.NAMESPACE_URL, proyecto + "/" + archivo)),

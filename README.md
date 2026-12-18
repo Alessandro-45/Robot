@@ -11,7 +11,7 @@ Robot cartesiano de dos ejes que recorre una pizarra blanca y la borra de forma 
 - **Drivers:** 2× TMC5160T Pro, configurados por SPI
 - **Finales de carrera:** 4 (mínimo y máximo en cada eje), conectados al ESP32 mediante un convertidor de nivel BSS138 de 5 V a 3.3 V
 - **Actuador del borrador:** solenoide de 12 V activado por un módulo relé, con diodo flyback 1N4007
-- **Transmisión:** correa GT2 con polea de 20 dientes (80 pasos/mm a 16 micropasos en los sketches de prueba; 160 pasos/mm a 32 micropasos en `rutina_borrado`)
+- **Transmisión:** correa GT2 (paso 2 mm) con polea de 20 dientes (40 mm/vuelta; 80 pasos/mm a 16 micropasos en los sketches de prueba; 160 pasos/mm a 32 micropasos en `rutina_borrado` y `control_wifi_app`)
 
 ## Alimentación
 
@@ -45,6 +45,7 @@ Mov/
   rutina_borrado/               Rutina de borrado zigzag con solenoide y finales (reconstruida del ESP32)
   control_wifi_app/             Firmware completo WiFi Dual (WebSocket + HTTP) para la app móvil
 AppMovil/                       Aplicación móvil en React Native + Expo (Android/iOS)
+Manuales/                       Manuales de Usuario y Técnico en Markdown, assets y compilador PDF
 ```
 
 Volver a ejecutar `generar_esquema.py` **sobrescribe** las dos hojas del esquema, y se pierden los cambios hechos a mano en KiCad.
@@ -114,7 +115,7 @@ Aplicación desarrollada con **React Native + Expo + TypeScript** que cubre:
 - [x] Esquema eléctrico de potencia y control
 - [x] Sketch de prueba de movimiento
 - [x] Control del solenoide y parada por finales de carrera en rutina zigzag de prueba (`rutina_borrado`)
-- [ ] Confirmar la polea real y calibrar los pasos/mm
+- [x] Confirmar la polea real y calibrar los pasos/mm (polea GT2 de 20 dientes, 160 pasos/mm a 32 micropasos)
 - [x] Homing con finales de carrera y recorrido del área completa (1.7 × 0.7 m) en firmware WiFi (`control_wifi_app`)
 - [x] Comunicación WiFi (WebSocket + HTTP) y aplicación móvil con escáner y compartir a Google Drive (`AppMovil`)
 

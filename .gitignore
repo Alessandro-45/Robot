@@ -6,3 +6,8 @@
 *-backups/
 fp-info-cache
 *.kicad_prl
+
+# Python y temporales del compilador de manuales
+__pycache__/
+*.pyc
+._tmp_*.html

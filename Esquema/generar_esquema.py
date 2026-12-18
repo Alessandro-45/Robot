@@ -59,9 +59,9 @@ BLOQUES = [
      [("D2-MOSI", "MOSI"), ("D4-SCK", "SCK"), ("D23-MISO", "MISO"),
       ("D17-CS1", "CS_X"), ("D5-STP1", "STEP_X"), ("D18-DIR1", "DIR_X"),
       ("D22-CS2", "CS_Y"), ("D19-STP2", "STEP_Y"), ("D21-DIR2", "DIR_Y"),
-      ("D32-FC_Xmin", "FC_XMIN"), ("D33-FC_Xmax", "FC_XMAX"),
-      ("D25-FC_Ymin", "FC_YMIN"), ("D26-FC_Ymax", "FC_YMAX"),
-      ("D27-RELE", "RELE_IN")]),
+      ("D25-FC_Xmin", "FC_XMIN"), ("D26-FC_Xmax", "FC_XMAX"),
+      ("D14-FC_Ymin", "FC_YMIN"), ("D13-FC_Ymax", "FC_YMAX"),
+      ("D32-RELE", "RELE_IN")]),
     ("LVL", "U6", "Conv. nivel BSS138 4 canales", 72, 70, 10,
      [("HV", "+5V"), ("GND", "GND"), ("HV1", "FC_XMIN_5V"), ("HV2", "FC_XMAX_5V"),
       ("HV3", "FC_YMIN_5V"), ("HV4", "FC_YMAX_5V")],
@@ -107,7 +107,8 @@ NOTAS = (
     "   Nunca poner el diodo directo entre +12V y GND: seria un corto.\n"
     "5. EN de ambos drivers a GND (siempre habilitados, se apagan por software con toff=0). CLK sin conectar.\n"
     "6. Bus SPI compartido (MOSI, SCK, MISO); cada driver con su propio CS. GPIO2 es de strapping: si falla la carga del programa, desconectar MOSI.\n"
-    "7. Mismo nombre de etiqueta = mismo cable. Comprobar con multimetro que pines forman cada bobina del motor (A1-A2 y B1-B2)."
+    "7. Mismo nombre de etiqueta = mismo cable. Comprobar con multimetro que pines forman cada bobina del motor (A1-A2 y B1-B2).\n"
+    "8. Finales (INPUT_PULLUP) y rele activos en LOW. NO usar GPIO12 con BSS138 (strapping VDD_SDIO a 1.8V)."
 )
 
 # ---------------------------------------------------------------------------
@@ -162,7 +163,7 @@ w(f'(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0
 w(f'(uuid "{ROOT}")')
 w('(paper "A3")')
 w('(title_block (title "Robot borra-pizarras - Diagrama de bloques y conexiones")'
-  ' (date "2026-11-24") (rev "1") (comment 1 "ESP32 + 2x TMC5160T Pro (SPI) + 4 finales de carrera + solenoide por rele")'
+  ' (date "2026-12-18") (rev "2") (comment 1 "ESP32 + 2x TMC5160T Pro (SPI) + 4 finales de carrera + solenoide por rele")'
   ' (comment 2 "Fuente 24V: VM drivers directo, LM2596 a 12V (solenoide) y a 5V (ESP32, sensores, rele)"))')
 
 # Librerias embebidas (una por tipo de bloque)

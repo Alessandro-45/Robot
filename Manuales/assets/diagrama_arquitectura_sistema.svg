@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 480" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="940" height="480" fill="#FFFFFF"/>
+  <text x="470" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">
+    Arquitectura Integral del Sistema: Potencia, Control Doble Núcleo y App Móvil
+  </text>
+
+  <!-- Columna 1: Potencia -->
+  <rect x="20" y="48" width="230" height="410" rx="10" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/>
+  <text x="135" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#9A3412">1. SUBSISTEMA DE POTENCIA</text>
+
+  <rect x="38" y="92" width="194" height="58" rx="6" fill="#FFFFFF" stroke="#FB923C" stroke-width="1.5"/>
+  <text x="135" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Fuente Conmutada 24 V DC</text>
+  <text x="135" y="132" text-anchor="middle" font-size="10.5" fill="#475569">Entrada 110/220 VAC → Bus VM 24 V</text>
+
+  <rect x="38" y="176" width="194" height="62" rx="6" fill="#FFFFFF" stroke="#FB923C" stroke-width="1.5"/>
+  <text x="135" y="198" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Buck LM2596 (24 V → 12 V)</text>
+  <text x="135" y="215" text-anchor="middle" font-size="10.5" fill="#475569">Relé K1 + Solenoide 12 V (L1)</text>
+  <text x="135" y="230" text-anchor="middle" font-size="9.5" fill="#B91C1C">Con diodo flyback 1N4007 (D1)</text>
+
+  <rect x="38" y="264" width="194" height="66" rx="6" fill="#FFFFFF" stroke="#FB923C" stroke-width="1.5"/>
+  <text x="135" y="286" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Buck LM2596 (24 V → 5.0 V)</text>
+  <text x="135" y="303" text-anchor="middle" font-size="10.5" fill="#475569">VIN ESP32 · Relé VCC · Finales 5 V</text>
+  <text x="135" y="318" text-anchor="middle" font-size="9.5" fill="#475569">Lado HV del BSS138 (U6)</text>
+
+  <rect x="38" y="356" width="194" height="82" rx="6" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="135" y="378" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">Reglas Eléctricas Críticas</text>
+  <text x="135" y="396" text-anchor="middle" font-size="10" fill="#7F1D1D">• Ajustar Bucks antes de conectar</text>
+  <text x="135" y="411" text-anchor="middle" font-size="10" fill="#7F1D1D">• No alimentar USB + VIN a la vez</text>
+  <text x="135" y="426" text-anchor="middle" font-size="10" fill="#7F1D1D">• C1/C2 100 µF / 35 V en VM (&gt;400 mA)</text>
+
+  <!-- Columna 2: Controlador ESP32 + Actuadores -->
+  <rect x="275" y="48" width="380" height="410" rx="10" fill="#EFF6FF" stroke="#0284C7" stroke-width="2"/>
+  <text x="465" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#075985">2. CONTROLADOR ESP32 (DOBLE NÚCLEO)</text>
+
+  <rect x="293" y="88" width="166" height="106" rx="6" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="376" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369A1">Core 0 — Comunicaciones</text>
+  <text x="376" y="126" text-anchor="middle" font-size="10" fill="#334155">WiFi Dual (AP + STA)</text>
+  <text x="376" y="142" text-anchor="middle" font-size="10" fill="#334155">mDNS: robotpizarra.local</text>
+  <text x="376" y="158" text-anchor="middle" font-size="10" fill="#334155">HTTP REST (Puerto 80)</text>
+  <text x="376" y="174" text-anchor="middle" font-size="10" fill="#334155">WebSocket RFC-6455 (81)</text>
+
+  <rect x="471" y="88" width="166" height="106" rx="6" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="554" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369A1">Core 1 — Tiempo Real</text>
+  <text x="554" y="126" text-anchor="middle" font-size="10" fill="#334155">AccelStepper (160 p/mm)</text>
+  <text x="554" y="142" text-anchor="middle" font-size="10" fill="#334155">SW_SPI TMC5160 (2 µs)</text>
+  <text x="554" y="158" text-anchor="middle" font-size="10" fill="#334155">Watchdog JOG (350 ms)</text>
+  <text x="554" y="174" text-anchor="middle" font-size="10" fill="#334155">Cola NVS + E-Stop</text>
+
+  <line x1="459" y1="140" x2="471" y2="140" stroke="#0284C7" stroke-width="2"/>
+
+  <rect x="293" y="216" width="344" height="66" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="465" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">2× Drivers TMC5160T Pro (Ejes X e Y)</text>
+  <text x="465" y="253" text-anchor="middle" font-size="10" fill="#475569">Bus SPI: MOSI(D2), SCK(D4), MISO(D23) · CS_X(D17), CS_Y(D22)</text>
+  <text x="465" y="269" text-anchor="middle" font-size="10" fill="#475569">32 micropasos · 400 mA por defecto · Motores NEMA 17 (1.5 A)</text>
+
+  <rect x="293" y="298" width="166" height="72" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="376" y="318" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">4× Finales de Carrera</text>
+  <text x="376" y="335" text-anchor="middle" font-size="10" fill="#475569">BSS138 (5V → 3.3V)</text>
+  <text x="376" y="351" text-anchor="middle" font-size="10" fill="#475569">X: D25/D26 · Y: D14/D13</text>
+
+  <rect x="471" y="298" width="166" height="72" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="554" y="318" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Solenoide Borrador</text>
+  <text x="554" y="335" text-anchor="middle" font-size="10" fill="#475569">Relé en D32 (activo LOW)</text>
+  <text x="554" y="351" text-anchor="middle" font-size="10" fill="#475569">250 ms estabilización</text>
+
+  <rect x="293" y="386" width="344" height="54" rx="6" fill="#F0FDF4" stroke="#22C55E" stroke-width="1.5"/>
+  <text x="465" y="407" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Memoria Flash No Volátil (NVS Preferences)</text>
+  <text x="465" y="424" text-anchor="middle" font-size="10" fill="#14532D">Credenciales WiFi, 1700×700 mm, 160 p/mm, 50 mm/s, 150 mm/s², 400 mA</text>
+
+  <!-- Columna 3: App Movil -->
+  <rect x="680" y="48" width="240" height="410" rx="10" fill="#F5F3FF" stroke="#7E22CE" stroke-width="2"/>
+  <text x="800" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#6B21A8">3. APP MÓVIL (EXPO)</text>
+
+  <rect x="698" y="92" width="204" height="74" rx="6" fill="#FFFFFF" stroke="#A855F7" stroke-width="1.5"/>
+  <text x="800" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Control y Mapa 2D</text>
+  <text x="800" y="131" text-anchor="middle" font-size="10" fill="#475569">Joystick 360° + Pasos ±10/50 mm</text>
+  <text x="800" y="147" text-anchor="middle" font-size="10" fill="#475569">Zonas Zigzag + Paro de Emergencia</text>
+
+  <rect x="698" y="184" width="204" height="92" rx="6" fill="#FFFFFF" stroke="#A855F7" stroke-width="1.5"/>
+  <text x="800" y="206" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Escáner de Pizarra</text>
+  <text x="800" y="223" text-anchor="middle" font-size="10" fill="#475569">Cámara + Recorte 4 Esquinas</text>
+  <text x="800" y="239" text-anchor="middle" font-size="10" fill="#475569">Homografía Proyectiva 8×8</text>
+  <text x="800" y="255" text-anchor="middle" font-size="10" fill="#475569">Filtro "Pizarra Limpia" (sin sombras)</text>
+
+  <rect x="698" y="294" width="204" height="72" rx="6" fill="#FFFFFF" stroke="#A855F7" stroke-width="1.5"/>
+  <text x="800" y="316" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">PDF y Google Drive</text>
+  <text x="800" y="333" text-anchor="middle" font-size="10" fill="#475569">Agrupación por Materia/Tema</text>
+  <text x="800" y="349" text-anchor="middle" font-size="10" fill="#475569">Exportación multipágina vía Hotspot</text>
+
+  <rect x="698" y="384" width="204" height="56" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="800" y="406" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Simulador Virtual Offline</text>
+  <text x="800" y="423" text-anchor="middle" font-size="10" fill="#475569">Pruebas y capacitación sin robot</text>
+
+  <!-- Flechas de conexion entre bloques -->
+  <line x1="250" y1="210" x2="275" y2="210" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="655" y1="140" x2="680" y2="140" stroke="#334155" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="667" y="130" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284C7">WiFi</text>
+</svg>
