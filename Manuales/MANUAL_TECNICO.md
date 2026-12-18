@@ -33,8 +33,8 @@ Este manual documenta la arquitectura completa de ingeniería del **Sistema Auto
 | **Resolución de movimiento** | `160 pasos/mm` a `32 micropasos` (`6.25 µm/paso`) | `80 pasos/mm` a `16 micropasos` en sketches iniciales |
 | **Velocidad / Aceleración nominal** | `50 mm/s` (`8000 pasos/s`) / `150 mm/s²` | Rango configurable: `5–150 mm/s`, `20–800 mm/s²` |
 | **Corriente RMS de trabajo** | `400 mA` (estándar); hasta `800–1000 mA` con `C1/C2` | Requiere `100 µF / 35 V` en `VM` para `> 400 mA` |
-| **Actuador del borrador** | Solenoide `12 V DC` + módulo relé 1 canal + diodo `1N4007` | Relé activo en `LOW` (`GPIO32`), `250 ms` de estabilización |
-| **Sensores de límite** | `4 ×` finales de carrera `5 V` + conversor `BSS138` (`5 V ↔ 3.3 V`) | `INPUT_PULLUP`, activos en `LOW`, triple lectura |
+| **Actuador del borrador** | Solenoide `12 V DC` + `BSS138` (`U7`) + módulo relé + diodo `1N4007` | Relé activo en `LOW` (`GPIO32` vía `U7`), `250 ms` de estabilización |
+| **Sensores de límite** | `4 ×` finales de carrera `5 V` + conversor `BSS138` (`U6`, `5 V ↔ 3.3 V`) | `INPUT_PULLUP`, activos en `LOW`, triple lectura |
 | **Controlador** | ESP32 DevKit (30 pines), doble núcleo `240 MHz` | Core 1: tiempo real; Core 0: HTTP + WebSocket |
 | **Alimentación principal** | Fuente conmutada `24 V DC` (`110/220 VAC`) | Bucks `LM2596` a `12.0 V` y `5.0–5.1 V`; `3.3 V` del ESP32 |
 | **Conectividad inalámbrica** | WiFi Dual (`WIFI_AP_STA`): AP `RobotPizarra-AP` + STA + mDNS | HTTP REST (`:80`), WebSocket RFC-6455 (`:81`), `robotpizarra.local` |
@@ -72,6 +72,18 @@ Cada eje utiliza un motor NEMA 17 estándar de `200 pasos/vuelta` (`1.8°/paso`)
 
 3. Ajuste el paso de barrido en zigzag (`eraseStepMm`, por defecto `35.0 mm`) de acuerdo con el ancho efectivo de la felpa del borrador instalado, asegurando al menos un `15–20 %` de solapamiento entre pasadas consecutivas.
 
+### 2.3 Archivos CAD y correspondencia con el prototipo físico (`CAD/`)
+
+Los archivos mecánicos del proyecto se encuentran organizados en `CAD/`:
+
+- **Ensamblaje principal (`CAD/V_Slot_Belt_and_Pinion_PROTOTYPE.f3z`):** modelo de referencia en Autodesk Fusion 360 con perfilería V-Slot/T-Slot (`5537T231`), ruedas con rodamientos `625-2Z` y geometría de transmisión.
+- **Piezas de fabricación aditiva (`CAD/piezas_3d/`):** 25 archivos (`.3mf` y `.STL`) correspondientes a carros Y, tensores de correa X/Y, tapas, carcasas y encajes.
+- **Sustitución del actuador (`SG90` → Solenoide `12 V`):** en el ensamblaje `.f3z` inicial figuraba un servomotor `SG90` al **lado derecho** (visto desde arriba), el cual fue descartado y **no se utiliza**. En el prototipo físico definitivo se utiliza activamente el **solenoide de `12 V DC`**, montado con idéntico principio de fijación en posición especular (**lado izquierdo** visto desde arriba), sin requerir remodelado completo en Fusion 360 al tratarse de una adaptación mecánica directa.
+
+![Piezas mecánicas impresas en 3D del repositorio CAD](assets/piezas_3d_cad.png "wide")
+
+![Disposición del carro móvil y actuador: prototipo físico (solenoide izquierdo) vs. referencia CAD (servo derecho)](assets/diagrama_carro_solenoide.svg "wide")
+
 ---
 
 ## 3. Subsistema Eléctrico y Electrónico (Esquemas Rev. 2)
@@ -82,12 +94,13 @@ Cada eje utiliza un motor NEMA 17 estándar de `200 pasos/vuelta` (`1.8°/paso`)
 |---|---|---|---|---|
 | `PS1` | Fuente conmutada industrial | Entrada `110/220 VAC`, salida `24 V DC` | 1 | Bus principal `VM` para motores paso a paso |
 | `U2` | Regulador Buck DC-DC | Módulo `LM2596` ajustado a **`12.0 V`** | 1 | Alimentación exclusiva del solenoide |
-| `U3` | Regulador Buck DC-DC | Módulo `LM2596` ajustado a **`5.0–5.1 V`** | 1 | `VIN` ESP32, relé, finales de carrera y lado `HV` |
+| `U3` | Regulador Buck DC-DC | Módulo `LM2596` ajustado a **`5.0–5.1 V`** | 1 | `VIN` ESP32, relé, finales de carrera y lado `HV` (`U6`, `U7`) |
 | `U1` | Microcontrolador | `ESP32 DevKit` (30 pines) | 1 | Control tiempo real (Core 1) + WiFi/Web (Core 0) |
 | `U4`, `U5` | Drivers paso a paso | `TMC5160T Pro V1.0` (`R_sense = 0.075 Ω`) | 2 | Control SPI de corriente y pasos para ejes X e Y |
 | `M1`, `M2` | Motores paso a paso | `NEMA 17`, bipolar, `1.5 A`, `1.8°` | 2 | Tracción cartesiana en X e Y |
 | `C1`, `C2` | Capacitores electrolíticos | `100 µF / 35 V` (baja ESR) | 2 | Desacoplo junto a `VM` de `U4` y `U5` |
 | `U6` | Conversor de nivel lógico | Módulo bidireccional `BSS138` (4 canales) | 1 | Adaptación `5 V (HV)` ↔ `3.3 V (LV)` de finales |
+| `U7` | Conversor de nivel lógico | Módulo bidireccional `BSS138` (4 canales) | 1 | Adaptación `3.3 V (D32)` ↔ `5 V` previo a entrada `IN` del relé `K1` |
 | `SW1`–`SW4` | Finales de carrera | Módulos de 3 cables (`VCC`, `GND`, `SIG`) `5 V` | 4 | Límites `X_MIN`, `X_MAX`, `Y_MIN`, `Y_MAX` |
 | `K1` | Módulo relé 1 canal | Bobina `5 V`, disparo activo en `LOW` | 1 | Conmutación de `12 V` hacia el solenoide |
 | `L1` | Solenoide actuador | `12 V DC` | 1 | Subida/bajada del borrador contra la pizarra |
@@ -103,11 +116,11 @@ Red AC (110/220 VAC)
          └──► U3 (LM2596 → 5.0–5.1 V)
                 ├──► U1 (ESP32 VIN) ──► Regulador interno 3V3
                 │                         ├──► VIO de U4 y U5
-                │                         └──► LV de U6 (BSS138)
+                │                         └──► LV de U6 y U7 (BSS138)
                 ├──► VCC de SW1..SW4 (Finales de carrera)
-                ├──► HV de U6 (BSS138)
+                ├──► HV de U6 y U7 (BSS138)
                 └──► VCC de K1 (Módulo relé)
-GND común a todos los subsistemas (PS1, U2, U3, U1, U4, U5, U6, SW1..SW4, K1, L1).
+GND común a todos los subsistemas (PS1, U2, U3, U1, U4, U5, U6, U7, SW1..SW4, K1, L1).
 ```
 
 ### 3.3 Tabla maestra de pines (Pinout oficial ESP32 DevKit — Rev. 2)
@@ -127,7 +140,7 @@ GND común a todos los subsistemas (PS1, U2, U3, U1, U4, U5, U6, SW1..SW4, K1, L
 | `FC_XMAX` | **`D26` (GPIO26)** | `INPUT_PULLUP` | `LV2` de `U6` ← `SW2` (X máx.). Activo en **`LOW`**. |
 | `FC_YMIN` | **`D14` (GPIO14)** | `INPUT_PULLUP` | `LV3` de `U6` ← `SW3` (Y mín.). Activo en **`LOW`**. |
 | `FC_YMAX` | **`D13` (GPIO13)** | `INPUT_PULLUP` | `LV4` de `U6` ← `SW4` (Y máx.). Activo en **`LOW`**. |
-| `RELE_IN` | **`D32` (GPIO32)** | Salida | `IN` de `K1`. Activo en **`LOW`** (`LOW` = abajo/borrando, `HIGH` = arriba). |
+| `RELE_IN` | **`D32` (GPIO32)** | Salida | `LV1` de `U7` (`BSS138`) → `HV1` → `IN` de `K1`. Activo en **`LOW`** (`LOW` = abajo/borrando, `HIGH` = arriba). |
 | `EN` (ambos drivers) | *No va al ESP32* | Puenteado a `GND` | Drivers siempre habilitados por hardware; se apagan por SPI con `toff(0)`. |
 | `CLK` (ambos drivers) | *Sin conectar* | `NC` | Los TMC5160 usan su reloj interno. |
 

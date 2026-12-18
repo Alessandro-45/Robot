@@ -13,7 +13,7 @@
 - **Área útil:** 1.7 m en X × 0.7 m en Y
 - **Transmisión:** polea confirmada GT2 de 20 dientes (paso 2 mm, 40 mm/vuelta → 80 pasos/mm a 16 micropasos en `prueba_movimiento`/`prueba_autonoma`; 160 pasos/mm a 32 micropasos en `rutina_borrado` y `control_wifi_app`)
 - **Finales de carrera:** 4 (2 por eje, mín. y máx.), módulos de 3 cables alimentados a 5 V → convertidor de nivel BSS138 de 4 canales (HV = 5 V, LV = 3.3 V) hacia el ESP32.
-- **Actuador del borrador:** solenoide de 12 V, accionado por un módulo relé sencillo (solo encendido/apagado, sin PWM). Diodo flyback (1N4007) en paralelo con el solenoide: cátodo (banda) al borne + del solenoide (lado NO del relé), ánodo a GND. Nunca directo entre +12 V y GND (sería un corto).
+- **Actuador del borrador:** solenoide de 12 V, accionado por un módulo relé sencillo de 5 V (`K1`) precedido por un 2.º convertidor de nivel `BSS138` (`U7`, adapta `D32` de 3.3 V a 5 V). Diodo flyback (1N4007) en paralelo con el solenoide: cátodo (banda) al borne + del solenoide (lado NO del relé), ánodo a GND. Nunca directo entre +12 V y GND (sería un corto).
 
 ## Alimentación
 - Fuente conmutada de 24 V:
@@ -41,9 +41,9 @@
 | Final X máx | D26 |
 | Final Y mín | D14 |
 | Final Y máx | D13 |
-| Relé solenoide (IN) | D32 |
+| Relé solenoide (IN) | D32 (vía 2.º BSS138 `U7` → `IN` de `K1`) |
 
-> Nota: esta tabla refleja el pinout real cargado en el ESP32 (`Mov/rutina_borrado/rutina_borrado.ino` y `Mov/control_wifi_app/control_wifi_app.ino`, finales con `INPUT_PULLUP` activos en `LOW` y relé activo en `LOW`). El esquema en `Esquema/` (Rev. 2) ya está sincronizado con este pinout (`D25/D26/D14/D13` para finales y `D32` para el relé).
+> Nota: esta tabla refleja el pinout real cargado en el ESP32 (`Mov/rutina_borrado/rutina_borrado.ino` y `Mov/control_wifi_app/control_wifi_app.ino`, finales con `INPUT_PULLUP` activos en `LOW` y relé activo en `LOW`). El esquema en `Esquema/` (Rev. 2) está sincronizado con este pinout y con el montaje físico real (`D25/D26/D14/D13` vía `U6` y `D32` vía 2.º `BSS138` `U7` inmediatamente antes del módulo relé `K1`).
 
 ## Observaciones técnicas
 - GPIO2 y GPIO5 son pines de *strapping* del ESP32. Funcionan, pero si alguna vez falla la carga del programa, desconectar MOSI (D2) durante la carga.

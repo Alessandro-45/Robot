@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="Inter, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="420" fill="#ffffff" rx="8"/>
+  <rect x="10" y="10" width="900" height="400" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" rx="8"/>
+
+  <!-- Header -->
+  <text x="460" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">
+    Disposición del Carro Móvil y Actuador: Prototipo Físico vs. Referencia CAD (.f3z)
+  </text>
+  <text x="460" y="57" text-anchor="middle" font-size="11.5" fill="#475569">
+    Comparativa en vista superior (planta) y esquema de transmisión GT2 (20 dientes, 160 pasos/mm a 32 micropasos)
+  </text>
+
+  <!-- Panel Izquierdo: Vista Superior -->
+  <rect x="26" y="74" width="445" height="316" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" rx="6"/>
+  <text x="248" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">Vista Superior (Planta) del Carro</text>
+
+  <!-- Riel V-Slot vertical (Eje Y) -->
+  <rect x="228" y="114" width="40" height="240" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="238" y1="114" x2="238" y2="354" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+  <line x1="258" y1="114" x2="258" y2="354" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="248" y="368" text-anchor="middle" font-size="10.5" fill="#475569">Perfil V-Slot (Eje Y)</text>
+
+  <!-- Placa del Carro -->
+  <rect x="188" y="175" width="120" height="118" fill="#dbeafe" stroke="#2563eb" stroke-width="2" rx="6"/>
+  <text x="248" y="238" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">Carro Y</text>
+  <text x="248" y="253" text-anchor="middle" font-size="9.5" fill="#1e40af">Ruedas 625-2Z</text>
+
+  <!-- Ruedas V-slot -->
+  <circle cx="204" cy="192" r="9" fill="#334155"/>
+  <circle cx="292" cy="192" r="9" fill="#334155"/>
+  <circle cx="204" cy="276" r="9" fill="#334155"/>
+  <circle cx="292" cy="276" r="9" fill="#334155"/>
+
+  <!-- LADO IZQUIERDO: Solenoide 12 V (Prototipo físico real) -->
+  <rect x="46" y="196" width="134" height="76" fill="#ecfdf5" stroke="#059669" stroke-width="2" rx="6"/>
+  <rect x="180" y="224" width="8" height="20" fill="#059669"/>
+  <text x="113" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">SOLENOIDE 12 V</text>
+  <text x="113" y="234" text-anchor="middle" font-size="10" fill="#047857">(Prototipo físico)</text>
+  <text x="113" y="250" text-anchor="middle" font-size="8.5" fill="#065f46">D32 → BSS138 → Relé + 1N4007</text>
+  <text x="113" y="264" text-anchor="middle" font-size="9" font-style="italic" fill="#047857">Actuador activo en operación</text>
+
+  <!-- Etiqueta Izquierda -->
+  <text x="113" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">IZQUIERDA</text>
+  <text x="113" y="164" text-anchor="middle" font-size="9.5" fill="#047857">Ubicación real actual</text>
+  <line x1="113" y1="170" x2="113" y2="192" stroke="#059669" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- LADO DERECHO: Servo SG90 (Referencia CAD .f3z) -->
+  <rect x="318" y="196" width="128" height="76" fill="#fff7ed" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5,3" rx="6"/>
+  <rect x="308" y="224" width="10" height="20" fill="#d97706" opacity="0.6"/>
+  <text x="382" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">SERVO SG90</text>
+  <text x="382" y="234" text-anchor="middle" font-size="9.5" fill="#b45309">(Referencia CAD .f3z)</text>
+  <text x="382" y="250" text-anchor="middle" font-size="9" fill="#92400e">Diseño inicial mayo 2026</text>
+  <text x="382" y="263" text-anchor="middle" font-size="9" font-style="italic" fill="#b45309">Descartado / sin uso</text>
+
+  <!-- Etiqueta Derecha -->
+  <text x="382" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">DERECHA</text>
+  <text x="382" y="164" text-anchor="middle" font-size="9.5" fill="#b45309">Posición en .f3z</text>
+  <line x1="382" y1="170" x2="382" y2="192" stroke="#d97706" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Panel Derecho: Corte Lateral / Cinemática -->
+  <rect x="490" y="74" width="404" height="316" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" rx="6"/>
+  <text x="692" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">Esquema de Actuación y Transmisión</text>
+
+  <!-- Pizarra acrílica (derecha) -->
+  <rect x="820" y="122" width="22" height="236" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="858" y="240" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1" transform="rotate(-90 858 240)">PIZARRA ACRÍLICA (1.70 × 0.70 m)</text>
+
+  <!-- Perfil V-Slot lateral -->
+  <rect x="530" y="122" width="32" height="236" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+  <text x="546" y="373" text-anchor="middle" font-size="10" fill="#475569">V-Slot</text>
+
+  <!-- Polea GT2 + Correa -->
+  <circle cx="592" cy="146" r="14" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+  <circle cx="592" cy="146" r="5" fill="#334155"/>
+  <line x1="578" y1="146" x2="578" y2="336" stroke="#1e293b" stroke-width="2.5" stroke-dasharray="3,2"/>
+  <line x1="606" y1="146" x2="606" y2="336" stroke="#1e293b" stroke-width="2.5" stroke-dasharray="3,2"/>
+  <circle cx="592" cy="336" r="14" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+  <circle cx="592" cy="336" r="5" fill="#334155"/>
+  <text x="690" y="143" text-anchor="start" font-size="10" font-weight="700" fill="#1e293b">Polea GT2-20T (40 mm/rev)</text>
+  <text x="690" y="157" text-anchor="start" font-size="9.5" fill="#475569">160 pasos/mm @ 32 micropasos</text>
+
+  <!-- Carro lateral + Solenoide + Borrador -->
+  <rect x="562" y="204" width="60" height="72" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8" rx="4"/>
+  <rect x="622" y="216" width="96" height="48" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" rx="4"/>
+  <text x="670" y="237" text-anchor="middle" font-size="10" font-weight="700" fill="#065f46">Solenoide 12 V</text>
+  <text x="670" y="251" text-anchor="middle" font-size="9" fill="#047857">(Eje normal Z)</text>
+
+  <!-- Émbolo + Almohadilla borrador -->
+  <rect x="718" y="234" width="54" height="12" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+  <rect x="772" y="208" width="24" height="64" fill="#334155" rx="3"/>
+  <rect x="796" y="212" width="12" height="56" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+  <text x="784" y="198" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Borrador</text>
+
+  <!-- Flechas de carrera Z -->
+  <line x1="726" y1="274" x2="770" y2="274" stroke="#0284c7" stroke-width="1.5" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/>
+  <text x="748" y="290" text-anchor="middle" font-size="9" fill="#0369a1">Carrera Z</text>
+
+  <!-- Nota inferior derecha -->
+  <rect x="510" y="308" width="295" height="68" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" rx="4"/>
+  <text x="520" y="326" font-size="9.5" font-weight="700" fill="#0f172a">Nota de integración mecánica:</text>
+  <text x="520" y="341" font-size="9" fill="#334155">• Mismo principio de sujeción que el servo del .f3z,</text>
+  <text x="520" y="354" font-size="9" fill="#334155">  con montaje especular en el lado izquierdo.</text>
+  <text x="520" y="367" font-size="9" fill="#334155">• Solenoide 12 V activo; cambio simple sin remodelar .f3z.</text>
+</svg>

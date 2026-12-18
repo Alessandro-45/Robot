@@ -420,6 +420,18 @@ def generar(carpeta, proyecto, root_uuid, sheet_uuid, archivo="cableado.kicad_sc
 
     # ---------------------------------------------------------------- BORRADOR
     h.texto("BORRADOR (solenoide 12V)", 112, 74, 2.2, bold=True)
+    u7 = h.bloque("CONV_NIVEL_4CH", "U7", "Conv. nivel BSS138 (rele)", 98, 82, 14, etq="arriba_izq",
+                  izq=[(f"HV{i}", f"HV{i}", P) for i in range(1, 5)],
+                  der=[(f"LV{i}", f"LV{i}", P) for i in range(1, 5)],
+                  arriba=[("HV", "HV", P, -5), ("LV", "LV", P, 5)],
+                  abajo=[("GND", "GND", P, 0)])
+    h.pwr("+5V", u7["HV"])
+    h.pwr("+3V3", u7["LV"])
+    h.pwr("GND", u7["GND"])
+    for i in range(2, 5):
+        h.nc(u7[f"HV{i}"])
+        h.nc(u7[f"LV{i}"])
+
     k1 = h.bloque("RELE_MODULO", "K1", "Modulo rele 5V 1 canal", 118, 84, 12, etq="arriba_izq",
                   izq=[("IN", "IN", P)],
                   der=[("COM", "COM", P), ("NO", "NO", P), ("NC", "NC", P)],
@@ -428,7 +440,10 @@ def generar(carpeta, proyecto, root_uuid, sheet_uuid, archivo="cableado.kicad_sc
     h.pwr("GND", k1["GND"])
     h.pwr_stub("+12V", k1["COM"], 2)
     h.nc(k1["NC"])
-    h.ruta(esp["RELE"], k1["IN"], 106)
+    h.ruta(esp["RELE"], u7["LV1"], 108)
+    hv1 = u7["HV1"]
+    kin = k1["IN"]
+    h.cable(hv1, (88 * U, hv1[1]), (88 * U, 92 * U), (109 * U, 92 * U), (109 * U, kin[1]), kin)
 
     l1 = h.std("Device", "ElectromagneticActor", "L1", "Solenoide 12V", 134, 89, ang=180,
                ref_dxy=(-11, 0.5), val_dxy=(-11, 3.0))

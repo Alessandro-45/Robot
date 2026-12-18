@@ -28,6 +28,7 @@ import mimetypes
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unicodedata
 from pathlib import Path
@@ -45,16 +46,100 @@ EDGE_CANDIDATES = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
 ]
 
 
-def find_browser() -> str:
+def find_browser() -> Optional[str]:
     for path in EDGE_CANDIDATES:
         if os.path.isfile(path):
             return path
-    raise FileNotFoundError(
-        "No se encontro Microsoft Edge ni Google Chrome para compilar a PDF."
+    return None
+
+
+WKPDF_OBJC = r"""
+#import <AppKit/AppKit.h>
+#import <WebKit/WebKit.h>
+
+@interface Loader : NSObject <WKNavigationDelegate>
+@property (strong) WKWebView *webView;
+@property (strong) NSString *outPath;
+@end
+
+@implementation Loader
+- (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        NSMutableDictionary *dict = [[NSPrintInfo sharedPrintInfo].dictionary mutableCopy];
+        dict[NSPrintJobDisposition] = NSPrintSaveJob;
+        dict[NSPrintJobSavingURL] = [NSURL fileURLWithPath:self.outPath];
+        NSPrintInfo *pi = [[NSPrintInfo alloc] initWithDictionary:dict];
+        pi.paperSize = NSMakeSize(612.0, 792.0); // US Letter
+        pi.topMargin = 48.0; pi.bottomMargin = 48.0;
+        pi.leftMargin = 48.0; pi.rightMargin = 48.0;
+        pi.horizontalPagination = NSPrintingPaginationModeFit;
+        pi.verticalPagination = NSPrintingPaginationModeAutomatic;
+        NSPrintOperation *op = [webView printOperationWithPrintInfo:pi];
+        op.showsPrintPanel = NO;
+        op.showsProgressPanel = NO;
+        [op runOperationModalForWindow:[[NSWindow alloc] init]
+                              delegate:self
+                        didRunSelector:@selector(printOperationDidRun:success:contextInfo:)
+                           contextInfo:NULL];
+    });
+}
+- (void)printOperationDidRun:(NSPrintOperation *)op success:(BOOL)success contextInfo:(void *)ctx {
+    exit(success ? 0 : 2);
+}
+@end
+
+int main(int argc, const char *argv[]) {
+    @autoreleasepool {
+        if (argc < 3) return 1;
+        [NSApplication sharedApplication];
+        [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
+        WKWebViewConfiguration *cfg = [[WKWebViewConfiguration alloc] init];
+        @try {
+            [cfg.preferences setValue:@YES forKey:@"shouldPrintBackgrounds"];
+        } @catch (NSException *e) {}
+        WKWebView *wv = [[WKWebView alloc] initWithFrame:NSMakeRect(0, 0, 816, 1056) configuration:cfg];
+        Loader *loader = [[Loader alloc] init];
+        loader.webView = wv;
+        loader.outPath = [NSString stringWithUTF8String:argv[2]];
+        wv.navigationDelegate = loader;
+        NSURL *htmlURL = [NSURL fileURLWithPath:[NSString stringWithUTF8String:argv[1]]];
+        [wv loadFileURL:htmlURL allowingReadAccessToURL:[htmlURL URLByDeletingLastPathComponent]];
+        [NSApp run];
+    }
+    return 0;
+}
+"""
+
+
+def render_pdf_macos_webkit(html_path: Path, pdf_path: Path) -> None:
+    bin_path = Path("/tmp/compilar_manuales_wkpdf")
+    if not bin_path.is_file():
+        src_path = Path("/tmp/compilar_manuales_wkpdf.m")
+        src_path.write_text(WKPDF_OBJC, encoding="utf-8")
+        c_res = subprocess.run(
+            ["clang", "-fobjc-arc", "-framework", "AppKit", "-framework", "WebKit", str(src_path), "-o", str(bin_path)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        if c_res.returncode != 0:
+            raise RuntimeError(f"No se pudo compilar helper WebKit en macOS: {c_res.stderr}")
+    res = subprocess.run(
+        [str(bin_path), str(html_path.resolve()), str(pdf_path.resolve())],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        timeout=90,
     )
+    if res.returncode != 0 or not pdf_path.is_file():
+        raise RuntimeError(f"Fallo WebKit PDF ({res.returncode}): {res.stderr}")
 
 
 def find_membrete() -> Optional[Path]:
@@ -239,12 +324,13 @@ def build_cover_html(meta: dict[str, str], membrete: Optional[Path]) -> str:
             f'<img src="{file_to_data_uri(membrete)}" alt="Membrete Institucional" />'
             f"</div>"
         )
-    else:
-        membrete_html = (
-            '<div class="cover-letterhead empty-slot">'
-            '<span>ESPACIO RESERVADO PARA MEMBRETE INSTITUCIONAL</span>'
-            "</div>"
+        footer_note = (
+            "Documento generado desde repositorio técnico oficial · "
+            "Espacio superior reservado en páginas interiores (30 mm) para membrete impreso"
         )
+    else:
+        membrete_html = '<div class="cover-letterhead" style="min-height: 10mm;"></div>'
+        footer_note = "Documento generado desde repositorio técnico oficial"
 
     return f"""
     <section class="cover-page">
@@ -263,7 +349,7 @@ def build_cover_html(meta: dict[str, str], membrete: Optional[Path]) -> str:
         </table>
       </div>
       <div class="cover-footer">
-        <div>Documento generado desde repositorio técnico oficial · Espacio superior reservado en páginas interiores (30 mm) para membrete impreso</div>
+        <div>{footer_note}</div>
       </div>
     </section>
     <div class="page-break"></div>
@@ -323,13 +409,15 @@ html, body {{
   color: #1E293B;
   margin: 0;
   padding: 0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }}
 
 .page-break {{ page-break-after: always; break-after: page; }}
 
 /* Portada */
 .cover-page {{
-  min-height: 244mm;
+  min-height: 222mm;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -715,24 +803,31 @@ def compile_markdown_to_pdf(md_path: Path, pdf_path: Path) -> None:
     tmp_html.write_text(full_html, encoding="utf-8")
 
     try:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            profile_dir = Path(tmpdir) / "edge_profile"
-            profile_dir.mkdir(exist_ok=True)
-            cmd = [
-                browser,
-                "--headless",
-                "--disable-gpu",
-                "--no-first-run",
-                "--no-pdf-header-footer",
-                f"--user-data-dir={profile_dir}",
-                f"--print-to-pdf={pdf_path.resolve()}",
-                tmp_html.resolve().as_uri(),
-            ]
-            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-            if res.returncode != 0 or not pdf_path.is_file():
-                raise RuntimeError(
-                    f"Fallo al generar PDF ({res.returncode}): {res.stderr}"
-                )
+        if browser is not None:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                profile_dir = Path(tmpdir) / "edge_profile"
+                profile_dir.mkdir(exist_ok=True)
+                cmd = [
+                    browser,
+                    "--headless",
+                    "--disable-gpu",
+                    "--no-first-run",
+                    "--no-pdf-header-footer",
+                    f"--user-data-dir={profile_dir}",
+                    f"--print-to-pdf={pdf_path.resolve()}",
+                    tmp_html.resolve().as_uri(),
+                ]
+                res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                if res.returncode != 0 or not pdf_path.is_file():
+                    raise RuntimeError(
+                        f"Fallo al generar PDF ({res.returncode}): {res.stderr}"
+                    )
+        elif sys.platform == "darwin":
+            render_pdf_macos_webkit(tmp_html, pdf_path)
+        else:
+            raise FileNotFoundError(
+                "No se encontro Microsoft Edge ni Google Chrome para compilar a PDF."
+            )
     finally:
         if tmp_html.exists():
             tmp_html.unlink()
@@ -755,6 +850,7 @@ def main() -> None:
         return
 
     defaults = [
+        (BASE_DIR / "INFORME_EJECUTIVO.md", BASE_DIR / "INFORME_EJECUTIVO.pdf"),
         (BASE_DIR / "MANUAL_DE_USUARIO.md", BASE_DIR / "MANUAL_DE_USUARIO.pdf"),
         (BASE_DIR / "MANUAL_TECNICO.md", BASE_DIR / "MANUAL_TECNICO.pdf"),
     ]

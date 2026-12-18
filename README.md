@@ -10,7 +10,7 @@ Robot cartesiano de dos ejes que recorre una pizarra blanca y la borra de forma 
 - **Motores:** 2× NEMA 17 de 1.5 A
 - **Drivers:** 2× TMC5160T Pro, configurados por SPI
 - **Finales de carrera:** 4 (mínimo y máximo en cada eje), conectados al ESP32 mediante un convertidor de nivel BSS138 de 5 V a 3.3 V
-- **Actuador del borrador:** solenoide de 12 V activado por un módulo relé, con diodo flyback 1N4007
+- **Actuador del borrador:** solenoide de 12 V activado por un módulo relé de 5 V precedido por un convertidor de nivel `BSS138` (`D32` 3.3 V → 5 V), con diodo flyback `1N4007`
 - **Transmisión:** correa GT2 (paso 2 mm) con polea de 20 dientes (40 mm/vuelta; 80 pasos/mm a 16 micropasos en los sketches de prueba; 160 pasos/mm a 32 micropasos en `rutina_borrado` y `control_wifi_app`)
 
 ## Alimentación
@@ -18,8 +18,8 @@ Robot cartesiano de dos ejes que recorre una pizarra blanca y la borra de forma 
 ```
 Fuente 24 V ──┬── VM de los TMC5160 (X e Y)
               ├── LM2596 → 12 V ── relé ── solenoide
-              └── LM2596 → 5 V ─── ESP32 (VIN), finales de carrera, relé, convertidor de nivel (HV)
-ESP32 3V3 ────── VIO de los drivers, convertidor de nivel (LV)
+              └── LM2596 → 5 V ─── ESP32 (VIN), finales de carrera, relé, convertidores de nivel (HV)
+ESP32 3V3 ────── VIO de los drivers, convertidores de nivel (LV: U6 finales, U7 relé D32)
 GND común a todo el sistema
 ```
 
@@ -30,6 +30,7 @@ GND común a todo el sistema
 ```
 Backup_ESP32/
   esp32_flash_4MB.bin           Respaldo completo de la flash (4 MB) del ESP32
+CAD/                            Diseño mecánico Fusion 360 (.f3z) y 25 piezas 3D (.3mf/.STL)
 Esquema/                        Proyecto KiCad 10 del sistema electrónico
   robot_borrador.kicad_pro      Proyecto principal
   robot_borrador.kicad_sch      Hoja 1: diagrama de bloques
@@ -45,7 +46,7 @@ Mov/
   rutina_borrado/               Rutina de borrado zigzag con solenoide y finales (reconstruida del ESP32)
   control_wifi_app/             Firmware completo WiFi Dual (WebSocket + HTTP) para la app móvil
 AppMovil/                       Aplicación móvil en React Native + Expo (Android/iOS)
-Manuales/                       Manuales de Usuario y Técnico en Markdown, assets y compilador PDF
+Manuales/                       Manuales de Usuario, Técnico, Informe Ejecutivo, assets y compiladores PDF/DOCX
 ```
 
 Volver a ejecutar `generar_esquema.py` **sobrescribe** las dos hojas del esquema, y se pierden los cambios hechos a mano en KiCad.
